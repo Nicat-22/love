@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel · N&N</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Cormorant+Garamond:wght@300;400;500&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-deep: #0a1628;
+    --blue-mid: #1a3a6b;
+    --blue-light: #2d6fbd;
+    --blue-pale: #a8c8f0;
+    --white: #ffffff;
+    --heart: #e05f7a;
+    --success: #4caf82;
+    --danger: #e05f5f;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Cormorant Garamond', serif;
+    background: #060e1a;
+    color: var(--white);
+    min-height: 100vh;
+  }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #04090f, #0a1628, #071020);
+  }
+  .login-card {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(168,200,240,0.2);
+    border-radius: 22px;
+    padding: 52px 44px;
+    width: min(420px, 92vw);
+    text-align: center;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+    animation: card-in 0.7s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes card-in { from{opacity:0;transform:translateY(32px) scale(0.96);} to{opacity:1;transform:none;} }
+  .login-logo { font-family:'Dancing Script',cursive; font-size:2.4rem; background:linear-gradient(135deg,var(--blue-pale),var(--white),var(--blue-pale)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:6px; }
+  .login-sub { color:var(--blue-pale); font-size:0.78rem; letter-spacing:0.2em; text-transform:uppercase; opacity:0.6; margin-bottom:36px; }
+  .lf { margin-bottom:18px; text-align:left; }
+  .lf label { display:block; font-size:0.75rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--blue-pale); opacity:0.75; margin-bottom:7px; }
+  .lf input {
+    width:100%; padding:13px 16px;
+    background:rgba(255,255,255,0.06); border:1px solid rgba(168,200,240,0.22);
+    border-radius:11px; color:white; font-family:'Cormorant Garamond',serif; font-size:1rem;
+    outline:none; transition:all 0.3s;
+  }
+  .lf input:focus { border-color:var(--blue-pale); background:rgba(255,255,255,0.09); box-shadow:0 0 0 3px rgba(168,200,240,0.1); }
+  .lf input::placeholder { color:rgba(168,200,240,0.38); }
+  .login-btn {
+    width:100%; padding:13px; margin-top:6px;
+    background:linear-gradient(135deg,var(--blue-mid),var(--blue-light));
+    border:none; border-radius:11px; color:white;
+    font-family:'Dancing Script',cursive; font-size:1.3rem;
+    cursor:pointer; transition:all 0.3s; box-shadow:0 8px 24px rgba(45,111,189,0.4);
+  }
+  .login-btn:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(45,111,189,0.5); }
+  .login-err { color:#ff8fa3; font-size:0.82rem; margin-top:12px; min-height:18px; }
+  .back-link { display:inline-block; margin-top:20px; color:var(--blue-pale); font-size:0.8rem; opacity:0.55; text-decoration:none; letter-spacing:0.1em; transition:opacity 0.3s; }
+  .back-link:hover { opacity:1; }
+
+  /* ── PANEL ── */
+  #panel { display:none; }
+
+  /* Sidebar + main layout */
+  .panel-layout { display:flex; min-height:100vh; }
+
+  .sidebar {
+    width: 240px; flex-shrink:0;
+    background: rgba(255,255,255,0.03);
+    border-right: 1px solid rgba(168,200,240,0.1);
+    padding: 32px 0;
+    position: sticky; top:0; height:100vh;
+    display:flex; flex-direction:column;
+  }
+  .sidebar-logo { font-family:'Dancing Script',cursive; font-size:1.5rem; color:var(--blue-pale); padding:0 24px 32px; border-bottom:1px solid rgba(168,200,240,0.08); margin-bottom:24px; }
+  .sidebar-logo span { font-size:0.7rem; display:block; opacity:0.5; letter-spacing:0.15em; text-transform:uppercase; font-family:'Cormorant Garamond',serif; margin-top:2px; }
+  .nav-item {
+    display:flex; align-items:center; gap:12px;
+    padding:13px 24px; cursor:pointer; transition:all 0.25s;
+    color:var(--blue-pale); opacity:0.65; font-size:0.9rem; letter-spacing:0.05em;
+    border-left:3px solid transparent;
+  }
+  .nav-item:hover { opacity:1; background:rgba(255,255,255,0.04); }
+  .nav-item.active { opacity:1; color:var(--white); border-left-color:var(--blue-light); background:rgba(45,111,189,0.1); }
+  .nav-item .icon { font-size:1.1rem; width:22px; text-align:center; }
+  .sidebar-bottom { margin-top:auto; padding:24px; border-top:1px solid rgba(168,200,240,0.08); }
+  .logout-btn {
+    width:100%; padding:10px;
+    background:rgba(255,255,255,0.05); border:1px solid rgba(168,200,240,0.15);
+    border-radius:10px; color:var(--blue-pale); font-family:'Cormorant Garamond',serif;
+    font-size:0.88rem; letter-spacing:0.1em; cursor:pointer; transition:all 0.3s;
+  }
+  .logout-btn:hover { background:rgba(255,255,255,0.1); color:white; }
+
+  .main-content { flex:1; padding:48px; max-width:900px; }
+
+  /* Tabs */
+  .tab-page { display:none; }
+  .tab-page.active { display:block; }
+
+  .page-title { font-family:'Playfair Display',serif; font-size:2rem; margin-bottom:8px; }
+  .page-sub { color:var(--blue-pale); opacity:0.55; font-size:0.85rem; letter-spacing:0.08em; margin-bottom:40px; }
+
+  /* Cards */
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(168,200,240,0.14);
+    border-radius: 18px; padding: 28px 32px; margin-bottom: 24px;
+  }
+  .card h3 { font-family:'Playfair Display',serif; font-size:1.1rem; margin-bottom:22px; color:var(--blue-pale); letter-spacing:0.06em; }
+
+  /* Stats row */
+  .stats-row { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:28px; }
+  .stat-box {
+    background:rgba(255,255,255,0.04); border:1px solid rgba(168,200,240,0.13);
+    border-radius:14px; padding:20px 28px; flex:1; min-width:120px; text-align:center;
+  }
+  .stat-num { font-family:'Playfair Display',serif; font-size:2rem; font-weight:700; display:block; }
+  .stat-lbl { font-size:0.68rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--blue-pale); opacity:0.55; margin-top:4px; display:block; }
+
+  /* Table */
+  .vtable { width:100%; border-collapse:collapse; }
+  .vtable th { text-align:left; padding:9px 14px; font-size:0.68rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--blue-pale); opacity:0.55; border-bottom:1px solid rgba(168,200,240,0.1); }
+  .vtable td { padding:12px 14px; border-bottom:1px solid rgba(168,200,240,0.06); font-size:0.94rem; }
+  .vtable tr:hover td { background:rgba(255,255,255,0.02); }
+  .vtable .empty-row td { opacity:0.4; text-align:center; padding:24px; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:100px; font-size:0.7rem; letter-spacing:0.08em; background:rgba(45,111,189,0.2); color:var(--blue-pale); border:1px solid rgba(168,200,240,0.2); }
+  .del-row-btn { background:none; border:none; color:var(--danger); cursor:pointer; opacity:0.6; font-size:0.8rem; padding:4px 8px; border-radius:6px; transition:all 0.2s; }
+  .del-row-btn:hover { opacity:1; background:rgba(224,95,95,0.1); }
+
+  /* Photo tabs */
+  .photo-tabs { display:flex; gap:10px; margin-bottom:20px; }
+  .ptab {
+    padding:7px 20px; border-radius:100px;
+    border:1px solid rgba(168,200,240,0.22); background:transparent;
+    color:var(--blue-pale); cursor:pointer; font-family:'Cormorant Garamond',serif;
+    font-size:0.9rem; transition:all 0.25s;
+  }
+  .ptab.active { background:var(--blue-mid); border-color:var(--blue-mid); color:white; }
+
+  /* Upload area */
+  .upload-area {
+    border:2px dashed rgba(168,200,240,0.25); border-radius:14px;
+    padding:36px; text-align:center; cursor:pointer; transition:all 0.3s;
+    position:relative; overflow:hidden;
+  }
+  .upload-area:hover { border-color:var(--blue-pale); background:rgba(168,200,240,0.04); }
+  .upload-area input[type="file"] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+  .upload-area svg { opacity:0.45; }
+  .upload-area p { color:var(--blue-pale); opacity:0.55; font-size:0.88rem; margin-top:10px; }
+  .upload-area .hint { font-size:0.72rem; opacity:0.38; margin-top:5px; }
+  .preview-row { display:flex; gap:12px; margin-top:16px; flex-wrap:wrap; }
+  .preview-item { position:relative; }
+  .preview-item img { width:80px; height:80px; object-fit:cover; border-radius:10px; border:1px solid rgba(168,200,240,0.2); display:block; }
+  .preview-remove { position:absolute; top:-6px; right:-6px; width:20px; height:20px; background:var(--danger); border:none; border-radius:50%; color:white; font-size:0.65rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+
+  /* Gallery grid admin */
+  .agallery { display:grid; grid-template-columns:repeat(auto-fill, minmax(110px,1fr)); gap:10px; margin-top:16px; }
+  .agallery-item { aspect-ratio:1; border-radius:10px; overflow:hidden; position:relative; border:1px solid rgba(168,200,240,0.12); }
+  .agallery-item img { width:100%; height:100%; object-fit:cover; }
+  .agallery-item .del-btn { position:absolute; top:4px; right:4px; background:rgba(224,95,95,0.85); border:none; border-radius:6px; color:white; font-size:0.65rem; padding:2px 7px; cursor:pointer; opacity:0; transition:opacity 0.2s; }
+  .agallery-item:hover .del-btn { opacity:1; }
+
+  /* Messages */
+  .admin-msg-list { display:flex; flex-direction:column; gap:12px; }
+  .admin-msg { background:rgba(255,255,255,0.04); border:1px solid rgba(168,200,240,0.1); border-radius:12px; padding:14px 18px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+  .admin-msg-body .sender { font-family:'Dancing Script',cursive; font-size:1.05rem; color:var(--blue-pale); }
+  .admin-msg-body .text { font-size:0.95rem; opacity:0.82; margin-top:4px; line-height:1.5; }
+  .admin-msg-body .time { font-size:0.68rem; opacity:0.38; margin-top:4px; }
+
+  /* Toast */
+  #toast {
+    position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(80px);
+    background:rgba(26,58,107,0.95); border:1px solid rgba(168,200,240,0.25);
+    backdrop-filter:blur(16px); border-radius:100px; padding:12px 28px;
+    font-size:0.88rem; color:var(--white); letter-spacing:0.08em;
+    transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.4s;
+    opacity:0; z-index:999; white-space:nowrap;
+  }
+  #toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+  @media(max-width:700px){
+    .sidebar { display:none; }
+    .main-content { padding:24px 18px; }
+    .stats-row { gap:10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">Admin Panel</div>
+    <div class="login-sub">Nicat & Nərmin · İdarəetmə</div>
+    <div class="lf">
+      <label>İstifadəçi adı</label>
+      <input type="text" id="a-name" placeholder="Ad" autocomplete="off">
+    </div>
+    <div class="lf">
+      <label>Şifrə</label>
+      <input type="password" id="a-pass" placeholder="Şifrə" onkeydown="if(event.key==='Enter')adminLogin()">
+    </div>
+    <button class="login-btn" onclick="adminLogin()">⚙ Daxil ol</button>
+    <div class="login-err" id="a-err"></div>
+    <a href="index.html" class="back-link">← Sayta qayıt</a>
+  </div>
+</div>
+
+<!-- ══════════ ADMIN PANEL ══════════ -->
+<div id="panel">
+  <div class="panel-layout">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        N & N
+        <span>Admin Panel</span>
+      </div>
+      <div class="nav-item active" onclick="showTab('visitors',this)">
+        <span class="icon">👥</span> Ziyarətçilər
+      </div>
+      <div class="nav-item" onclick="showTab('photos',this)">
+        <span class="icon">🖼</span> Profil şəkilləri
+      </div>
+      <div class="nav-item" onclick="showTab('gallery',this)">
+        <span class="icon">📷</span> Qalereya
+      </div>
+      <div class="nav-item" onclick="showTab('messages',this)">
+        <span class="icon">💬</span> Mesajlar
+      </div>
+      <div class="sidebar-bottom">
+        <button class="logout-btn" onclick="window.location.href='index.html'">← Sayta qayıt</button>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main-content">
+
+      <!-- VISITORS TAB -->
+      <div class="tab-page active" id="tab-visitors">
+        <div class="page-title">Ziyarətçilər</div>
+        <div class="page-sub">Sayta qeydiyyatdan keçmiş istifadəçilər</div>
+        <div class="stats-row">
+          <div class="stat-box"><span class="stat-num" id="stat-users">0</span><span class="stat-lbl">Qeydiyyatlı</span></div>
+          <div class="stat-box"><span class="stat-num" id="stat-msgs">0</span><span class="stat-lbl">Mesajlar</span></div>
+          <div class="stat-box"><span class="stat-num" id="stat-photos">0</span><span class="stat-lbl">Qalereya</span></div>
+        </div>
+        <div class="card">
+          <h3>İstifadəçi siyahısı</h3>
+          <table class="vtable">
+            <thead><tr><th>#</th><th>Ad Soyad</th><th>TikTok</th><th>Tarix</th><th></th></tr></thead>
+            <tbody id="visitors-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PHOTOS TAB -->
+      <div class="tab-page" id="tab-photos">
+        <div class="page-title">Profil şəkilləri</div>
+        <div class="page-sub">Saytda görünəcək profil şəkillərini buradan yüklə</div>
+        <div class="card">
+          <h3>Şəkil seç</h3>
+          <div class="photo-tabs">
+            <button class="ptab active" onclick="switchPhotoTab('nicat',this)">💙 Nicat</button>
+            <button class="ptab" onclick="switchPhotoTab('nermin',this)">💙 Nərmin</button>
+          </div>
+
+          <div id="ptab-nicat">
+            <div class="upload-area" onclick="document.getElementById('nicat-file').click()">
+              <input type="file" id="nicat-file" accept="image/*" onchange="uploadProfile('nicat',this)">
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <p>Nicatın şəklini yüklə</p>
+              <p class="hint">JPG, PNG · Saytda dairəvi formada görünür</p>
+            </div>
+            <div class="preview-row" id="nicat-preview"></div>
+          </div>
+
+          <div id="ptab-nermin" style="display:none">
+            <div class="upload-area" onclick="document.getElementById('nermin-file').click()">
+              <input type="file" id="nermin-file" accept="image/*" onchange="uploadProfile('nermin',this)">
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <p>Nərminin şəklini yüklə</p>
+              <p class="hint">JPG, PNG · Saytda dairəvi formada görünür</p>
+            </div>
+            <div class="preview-row" id="nermin-preview"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GALLERY TAB -->
+      <div class="tab-page" id="tab-gallery">
+        <div class="page-title">Qalereya</div>
+        <div class="page-sub">Saytdakı qalereyaya şəkil əlavə et və ya sil</div>
+        <div class="card">
+          <h3>Şəkil yüklə</h3>
+          <div class="upload-area" onclick="document.getElementById('gallery-file').click()">
+            <input type="file" id="gallery-file" accept="image/*" multiple onchange="uploadGallery(this)">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <p>Qalereya şəkilləri seç</p>
+            <p class="hint">Bir neçə şəkil eyni anda seçilə bilər</p>
+          </div>
+          <div class="agallery" id="agallery"></div>
+        </div>
+      </div>
+
+      <!-- MESSAGES TAB -->
+      <div class="tab-page" id="tab-messages">
+        <div class="page-title">Mesajlar</div>
+        <div class="page-sub">İstifadəçilərin göndərdiyi mesajlar</div>
+        <div class="card">
+          <h3>Alınan mesajlar</h3>
+          <div class="admin-msg-list" id="admin-msg-list">
+            <p style="opacity:0.4;font-size:0.88rem">Hələ mesaj yoxdur</p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main-content -->
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const ADMIN_NAME = "Nicat";
+const ADMIN_PASS = "nicat2209";
+
+function load(k, def) {
+  try { const v = localStorage.getItem(k); return v !== null ? JSON.parse(v) : def; } catch(e) { return def; }
+}
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── LOGIN ──
+function adminLogin() {
+  const name = document.getElementById('a-name').value.trim();
+  const pass = document.getElementById('a-pass').value;
+  const err  = document.getElementById('a-err');
+  if (name === ADMIN_NAME && pass === ADMIN_PASS) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('panel').style.display = 'block';
+    loadAll();
+  } else {
+    err.textContent = 'Ad və ya şifrə yanlışdır';
+  }
+}
+document.getElementById('a-pass').addEventListener('keydown', e => { if(e.key === 'Enter') adminLogin(); });
+
+// ── LOAD ALL ──
+function loadAll() {
+  renderStats();
+  renderVisitors();
+  renderAdminGallery();
+  renderAdminMessages();
+  renderProfilePreviews();
+}
+
+// ── STATS ──
+function renderStats() {
+  const users = load('nn_users', []);
+  const msgs  = load('nn_messages', []);
+  const gal   = load('nn_gallery', []);
+  document.getElementById('stat-users').textContent  = users.length;
+  document.getElementById('stat-msgs').textContent   = msgs.length;
+  document.getElementById('stat-photos').textContent = gal.length;
+}
+
+// ── VISITORS ──
+function renderVisitors() {
+  const users = load('nn_users', []);
+  const tbody = document.getElementById('visitors-tbody');
+  if (!users.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Hələ qeydiyyatdan keçən yoxdur</td></tr>';
+    return;
+  }
+  tbody.innerHTML = users.map((u,i) =>
+    `<tr>
+      <td style="opacity:0.4">${i+1}</td>
+      <td><strong>${u.name}</strong></td>
+      <td><span class="badge">${u.tt}</span></td>
+      <td style="opacity:0.45;font-size:0.8rem">${u.date || '—'}</td>
+      <td><button class="del-row-btn" onclick="deleteUser(${i})">Sil</button></td>
+    </tr>`
+  ).join('');
+}
+function deleteUser(i) {
+  if (!confirm('Bu istifadəçini silmək istəyirsiniz?')) return;
+  const users = load('nn_users', []);
+  users.splice(i, 1);
+  save('nn_users', users);
+  renderVisitors();
+  renderStats();
+  toast('İstifadəçi silindi');
+}
+
+// ── TABS ──
+function showTab(name, el) {
+  document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  el.classList.add('active');
+}
+
+// ── PHOTO TABS ──
+function switchPhotoTab(tab, btn) {
+  document.querySelectorAll('.ptab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('ptab-nicat').style.display  = tab === 'nicat'  ? 'block' : 'none';
+  document.getElementById('ptab-nermin').style.display = tab === 'nermin' ? 'block' : 'none';
+}
+
+// ── PROFILE PHOTOS ──
+function uploadProfile(person, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    localStorage.setItem('nn_' + person + '_photo', e.target.result);
+    renderProfilePreviews();
+    toast('✓ ' + (person === 'nicat' ? 'Nicat' : 'Nərmin') + 'in şəkli yükləndi');
+  };
+  reader.readAsDataURL(file);
+}
+function renderProfilePreviews() {
+  ['nicat','nermin'].forEach(p => {
+    const el  = document.getElementById(p + '-preview');
+    const src = localStorage.getItem('nn_' + p + '_photo');
+    if (src) {
+      el.innerHTML = `<div class="preview-item">
+        <img src="${src}" alt="">
+        <button class="preview-remove" onclick="removeProfile('${p}')">✕</button>
+      </div>`;
+    } else {
+      el.innerHTML = '';
+    }
+  });
+}
+function removeProfile(person) {
+  localStorage.removeItem('nn_' + person + '_photo');
+  renderProfilePreviews();
+  toast('Şəkil silindi');
+}
+
+// ── GALLERY ──
+function uploadGallery(input) {
+  const files = Array.from(input.files);
+  let loaded = 0;
+  const gal = load('nn_gallery', []);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      gal.push(e.target.result);
+      loaded++;
+      if (loaded === files.length) {
+        save('nn_gallery', gal);
+        renderAdminGallery();
+        renderStats();
+        toast('✓ ' + files.length + ' şəkil əlavə edildi');
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function renderAdminGallery() {
+  const gal  = load('nn_gallery', []);
+  const grid = document.getElementById('agallery');
+  if (!gal.length) { grid.innerHTML = '<p style="opacity:0.4;font-size:0.85rem;grid-column:1/-1;padding:20px 0">Hələ şəkil yoxdur</p>'; return; }
+  grid.innerHTML = gal.map((src,i) =>
+    `<div class="agallery-item">
+      <img src="${src}" alt="">
+      <button class="del-btn" onclick="deleteGalleryItem(${i})">✕</button>
+    </div>`
+  ).join('');
+}
+function deleteGalleryItem(i) {
+  const gal = load('nn_gallery', []);
+  gal.splice(i, 1);
+  save('nn_gallery', gal);
+  renderAdminGallery();
+  renderStats();
+  toast('Şəkil silindi');
+}
+
+// ── MESSAGES ──
+function renderAdminMessages() {
+  const msgs = load('nn_messages', []);
+  const el   = document.getElementById('admin-msg-list');
+  if (!msgs.length) { el.innerHTML = '<p style="opacity:0.4;font-size:0.88rem">Hələ mesaj yoxdur</p>'; return; }
+  el.innerHTML = msgs.slice().reverse().map((m,i) =>
+    `<div class="admin-msg">
+      <div class="admin-msg-body">
+        <div class="sender">💙 ${m.sender}</div>
+        <div class="text">${m.text}</div>
+        <div class="time">${m.time}</div>
+      </div>
+      <button class="del-row-btn" onclick="deleteMsg(${msgs.length-1-i})">Sil</button>
+    </div>`
+  ).join('');
+}
+function deleteMsg(i) {
+  const msgs = load('nn_messages', []);
+  msgs.splice(i, 1);
+  save('nn_messages', msgs);
+  renderAdminMessages();
+  renderStats();
+  toast('Mesaj silindi');
+}
+</script>
+</body>
+</html>
